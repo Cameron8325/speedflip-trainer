@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speedflip Hands Trainer</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2a313c; --text:#e6edf3; --mute:#8b949e;
+    --g:#3ddc84; --y:#ffcc33; --r:#ff5c5c; --blue:#4da3ff; --orange:#ff9f43;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+  button:hover{border-color:#3d4654}
+  button.on{background:#24364d;border-color:var(--blue);color:#fff}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .brand{font-weight:800;letter-spacing:.08em;margin-right:8px}
+  .brand b{color:var(--blue)}
+  .seg{display:flex;gap:0}
+  .seg button{border-radius:0;margin-left:-1px}
+  .seg button:first-child{border-radius:8px 0 0 8px;margin-left:0}
+  .seg button:last-child{border-radius:0 8px 8px 0}
+  .spacer{flex:1}
+  #padBar{padding:6px 18px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);display:flex;gap:16px;flex-wrap:wrap}
+  #padBar .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--r);margin-right:6px;vertical-align:middle}
+  #padBar.ok .dot{background:var(--g)}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:16px 18px}
+  @media (max-width:1000px){main{grid-template-columns:1fr}}
+  .stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;transition:box-shadow .15s}
+  .sticks{display:flex;gap:14px;justify-content:center}
+  figure{margin:0;flex:1;max-width:560px;display:flex;flex-direction:column;align-items:center}
+  figcaption{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+  .stickCv{width:100%;aspect-ratio:1/1;max-height:58vh;display:block}
+  #instr{text-align:center;font-size:20px;font-weight:650;min-height:30px}
+  #instr small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--mute);font-weight:600;min-width:110px;text-align:center}
+  .chip span{display:block;font-size:11px;font-weight:400}
+  .chip.on{background:var(--blue);border-color:var(--blue);color:#06121f}
+  .chip.boost.on{background:var(--orange);border-color:var(--orange)}
+  #readout{text-align:center;color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+  aside{display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .card h3{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
+  #verdict{border-radius:14px;padding:16px;border:1px solid var(--line);background:var(--panel)}
+  #verdict .vh{font-size:26px;font-weight:800}
+  #verdict .vd{color:#c9d1d9;margin-top:4px}
+  #verdict.g{background:#10301f;border-color:var(--g)} #verdict.g .vh{color:var(--g)}
+  #verdict.y{background:#33290b;border-color:var(--y)} #verdict.y .vh{color:var(--y)}
+  #verdict.r{background:#3a1416;border-color:var(--r)} #verdict.r .vh{color:var(--r)}
+  #verdict .vd ul{margin:6px 0 0;padding-left:18px}
+  #metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .m{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:8px 10px}
+  .m .l{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+  .m .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+  .m .s{font-size:11px;color:var(--mute)}
+  .m.g{border-left-color:var(--g)} .m.y{border-left-color:var(--y)} .m.r{border-left-color:var(--r)}
+  #history{display:flex;flex-wrap:wrap;gap:5px}
+  #history button{width:18px;height:18px;padding:0;border-radius:50%;border:2px solid transparent}
+  #history button.g{background:var(--g)} #history button.y{background:var(--y)} #history button.r{background:var(--r)}
+  #history button.sel{border-color:#fff}
+  #stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-variant-numeric:tabular-nums}
+  #stats div span{color:var(--mute)}
+  .tl{margin:0 18px 18px}
+  .tl canvas{width:100%;height:210px;display:block}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+  #level2{margin:16px 18px;max-width:820px}
+  #level2 li{margin:4px 0}
+  dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:18px 20px;width:min(560px,94vw)}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  dialog h2{margin:0 0 12px;font-size:18px}
+  dialog h4{margin:16px 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+  .row{display:flex;align-items:center;gap:10px;margin:6px 0}
+  .row label{flex:1}
+  .row .val{min-width:90px;color:var(--blue);font-variant-numeric:tabular-nums}
+  .row input[type=range]{width:160px}
+  .row.capturing .val{color:var(--y)}
+  .note{font-size:12px;color:var(--mute)}
+  kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:11px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">SPEEDFLIP <b>HANDS</b></div>
+  <div class="seg" id="levelSeg">
+    <button data-level="1.1">1.1 Stick aim</button>
+    <button data-level="1.2">1.2 Flip cancel</button>
+    <button data-level="test">Level test</button>
+    <button data-level="2">2 In-game</button>
+  </div>
+  <div class="seg" id="sideSeg">
+    <button data-side="left">Left</button>
+    <button data-side="right">Right</button>
+    <button data-side="alt">Alternate</button>
+  </div>
+  <div class="seg" id="viewSeg">
+    <button data-view="overlay">Overlay</button>
+    <button data-view="side">Side by side</button>
+  </div>
+  <div class="spacer"></div>
+  <button id="settingsBtn">Settings</button>
+</header>
+<div id="padBar"><span id="padStatus"><i class="dot"></i>No controller. Plug one in and press any button.</span><span id="padRes"></span><span>Keys: <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> level · <kbd>L</kbd>/<kbd>R</kbd>/<kbd>A</kbd> side · <kbd>V</kbd> view</span></div>
+
+<div id="trainer">
+<main>
+  <section class="stage" id="stage">
+    <div class="sticks">
+      <figure id="tgtFig"><figcaption>Target</figcaption><canvas class="stickCv" id="tgtCanvas"></canvas></figure>
+      <figure id="youFig"><figcaption id="youCap">Your left stick</figcaption><canvas class="stickCv" id="youCanvas"></canvas></figure>
+    </div>
+    <div id="instr"></div>
+    <div id="readout"></div>
+    <div class="chips" id="chips"></div>
+  </section>
+  <aside>
+    <div id="verdict"><div class="vh">Ready</div><div class="vd">Do a rep. Feedback shows up here.</div></div>
+    <div id="metrics"></div>
+    <div class="card"><h3>Last reps <span class="note" style="text-transform:none;letter-spacing:0">(click one to review it)</span></h3><div id="history"></div></div>
+    <div class="card"><h3>Session</h3><div id="stats"></div></div>
+  </aside>
+</main>
+<section class="tl card">
+  <h3 id="tlTitle">Rep replay</h3>
+  <canvas id="timeline"></canvas>
+  <div class="legend">
+    <span><i style="background:#e6edf3"></i>Stick forward (+) / back (−)</span>
+    <span><i style="background:var(--orange)"></i>Stick right (+) / left (−)</span>
+    <span id="lgCancel"><i style="background:var(--blue)"></i>Cancel line (stick pulled back far enough)</span>
+    <span><i style="background:var(--g);opacity:.5;height:10px"></i>Cancel window: green / yellow</span>
+  </div>
+</section>
+</div>
+
+<section id="level2" class="card" hidden>
+  <h3>Level 2: In-game training (not built yet)</h3>
+  <p>The plan is a small BakkesMod plugin that sends what the car actually does to this page over a local connection, so the same stick view can show your hands and the car side by side:</p>
+  <ul>
+    <li>Car state per physics tick (120 per second): jump, dodge start, the game's dodge direction, pitch rotation, speed, boost.</li>
+    <li>Your inputs as the game saw them, lined up with what you pressed on the controller.</li>
+    <li>Checks for each rep: did the dodge really start, did the cancel stop the pitch rotation, and how fast you reached the ball.</li>
+  </ul>
+  <p class="note">Levels 1.1 and 1.2 work without Rocket League running.</p>
+</section>
+
+<dialog id="settings">
+  <h2>Settings</h2>
+  <h4>Controller bindings (match your Rocket League binds)</h4>
+  <div id="bindRows"></div>
+  <p class="note">Click <b>Rebind</b>, then press the button on your controller. Press <kbd>Esc</kbd> to cancel.</p>
+  <h4>Your Rocket League control settings</h4>
+  <p class="note">Copy these from Rocket League: Settings → Controls. Scores use the stick as the game would see it after these settings.</p>
+  <div class="row"><label for="cdz">Controller deadzone</label><input type="range" id="cdz" min="0" max="0.5" step="0.01"><span class="val" id="cdzV"></span></div>
+  <div class="row"><label for="shape">Deadzone shape</label><select id="shape"><option value="circle">Circle</option><option value="cross">Cross</option></select></div>
+  <div class="row"><label for="dz">Dodge deadzone</label><input type="range" id="dz" min="0.1" max="0.9" step="0.01"><span class="val" id="dzV"></span></div>
+  <div class="row"><label for="as">Aerial sensitivity (applies in the air, where the flip happens)</label><input type="range" id="as" min="1" max="3" step="0.05"><span class="val" id="asV"></span></div>
+  <h4>Level test: first jump window</h4>
+  <div class="row"><label for="jmin">Jump no earlier than (after boost starts)</label><input type="range" id="jmin" min="100" max="900" step="10"><span class="val" id="jminV"></span></div>
+  <div class="row"><label for="jmax">Jump no later than</label><input type="range" id="jmax" min="150" max="1200" step="10"><span class="val" id="jmaxV"></span></div>
+  <h4>Targets</h4>
+  <div class="row"><label for="ta">Dodge angle off straight forward</label><input type="range" id="ta" min="12" max="78" step="1"><span class="val" id="taV"></span></div>
+  <div class="row"><label for="gt">Green zone ±</label><input type="range" id="gt" min="2" max="20" step="1"><span class="val" id="gtV"></span></div>
+  <div class="row"><label for="yt">Yellow zone ±</label><input type="range" id="yt" min="4" max="30" step="1"><span class="val" id="ytV"></span></div>
+  <div class="row"><label for="cg">Cancel: green if within</label><input type="range" id="cg" min="17" max="125" step="1"><span class="val" id="cgV"></span></div>
+  <div class="row"><label for="cy">Cancel: yellow if within</label><input type="range" id="cy" min="25" max="150" step="1"><span class="val" id="cyV"></span></div>
+  <div class="row"><label for="rb">Require boost held for a clean 1.2 rep</label><input type="checkbox" id="rb"></div>
+  <div class="row"><label for="snd">Sound on each rep (click the page once so the browser allows sound)</label><input type="checkbox" id="snd"></div>
+  <p class="note">The defaults are the scoring values from the BakkesMod Speedflip Trainer plugin: dodge 30° off forward (about 11 or 1 o'clock), green ±8°, yellow ±15°. Flip cancel counts once the stick is ≥80% back; green within 6 physics ticks (50 ms), yellow within 9 (75 ms). Rocket League runs 120 ticks per second, so 1 tick is 8.3 ms.</p>
+  <div class="row" style="margin-top:14px">
+    <button id="resetDefaults">Reset to defaults</button>
+    <button id="clearSession">Clear session</button>
+    <span class="spacer" style="flex:1"></span>
+    <button id="closeSettings">Done</button>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const TICK_MS = 1000 / 120;
+const BTN_NAMES = ['A / Cross','B / Circle','X / Square','Y / Triangle','LB / L1','RB / R1','LT / L2','RT / R2','Back / Share','Start / Options','L3','R3','D-pad Up','D-pad Down','D-pad Left','D-pad Right','Home / PS'];
+const BIND_LABELS = {jump:'Jump', boost:'Boost', airRoll:'Air roll', throttle:'Throttle'};
+const DEFAULTS = {
+  bind:{jump:0, boost:5, airRoll:2, throttle:7},
+  controllerDZ:0.1, dzShape:'circle', aerialSens:1, jumpMin:300, jumpMax:500,
+  dodgeDZ:0.5, targetAngle:30, greenTol:8, yellowTol:15,
+  cancelGreen:50, cancelYellow:75, cancelPitch:0.8,
+  requireBoost:true, sound:true, side:'left', view:'overlay', level:'1.1'
+};
+const COL = {g:'#3ddc84', y:'#ffcc33', r:'#ff5c5c', blue:'#4da3ff', orange:'#ff9f43', text:'#e6edf3', mute:'#8b949e', line:'#2a313c'};
+
+let S = loadSettings();
+function loadSettings(){
+  let saved = {};
+  try{ saved = JSON.parse(localStorage.getItem('sfh.settings') || '{}'); }catch(e){}
+  const s = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), saved);
+  s.bind = Object.assign({}, DEFAULTS.bind, saved.bind || {});
+  return s;
+}
+function save(){ try{ localStorage.setItem('sfh.settings', JSON.stringify(S)); }catch(e){} }
+
+// ---------- helpers ----------
+const clamp1 = v => Math.max(-1, Math.min(1, v || 0));
+const angOf = (x, y) => Math.atan2(x, -y) * 180 / Math.PI;   // 0 = straight forward, + = right, - = left
+const magOf = (x, y) => Math.hypot(x, y);
+const pct = m => Math.round(Math.min(m, 1) * 100) + '%';
+const ms = v => Math.round(v) + ' ms';
+const ticks = v => Math.max(0, Math.round(v / TICK_MS));
+function clock(a){
+  const deg = ((a % 360) + 360) % 360;
+  let h = Math.floor(deg / 30), m = Math.round((deg / 30 - h) * 60);
+  if(m === 60){ h++; m = 0; }
+  h = h % 12; if(h === 0) h = 12;
+  return m === 0 ? `${h} o'clock` : `${h}:${String(m).padStart(2, '0')}`;
+}
+const fmtAng = a => `${Math.abs(Math.round(a))}° ${a < 0 ? 'left' : a > 0 ? 'right' : ''}`.trim();
+const tgtFor = side => side === 'left' ? -S.targetAngle : S.targetAngle;
+const worst = gs => gs.includes('r') ? 'r' : gs.includes('y') ? 'y' : 'g';
+
+function gradeAngle(a, side){
+  const tgt = tgtFor(side), err = a - tgt, abs = Math.abs(err);
+  const wrongSide = Math.sign(a) !== Math.sign(tgt) && Math.abs(a) >= 3;
+  let grade = abs <= S.greenTol ? 'g' : abs <= S.yellowTol ? 'y' : 'r';
+  let text;
+  if(wrongSide){ grade = 'r'; text = `Wrong side: stick went ${a < 0 ? 'left' : 'right'} (${clock(a)}). Target is ${clock(tgt)}.`; }
+  else if(Math.abs(a) > 90){ grade = 'r'; text = `Stick was angled backwards (${clock(a)}). Target is ${clock(tgt)}.`; }
+  else if(grade === 'g') text = `${Math.round(abs)}° off target. In the green zone.`;
+  else text = `${Math.round(abs)}° too ${Math.abs(a) > Math.abs(tgt) ? 'far sideways' : 'straight (too close to forward)'}. Aim for ${clock(tgt)}.`;
+  return {err, abs, grade, text};
+}
+function zoneOf(s, side){
+  if(!s) return null;
+  const m = magOf(s.x, s.y); if(m < S.dodgeDZ) return null;
+  const d = Math.abs(angOf(s.x, s.y) - tgtFor(side));
+  return d <= S.greenTol ? 'g' : d <= S.yellowTol ? 'y' : null;
+}
+
+// ---------- side selection ----------
+let upcoming = S.side === 'right' ? 'right' : 'left';
+function nextSide(){
+  const s = S.side === 'alt' ? upcoming : S.side;
+  if(S.side === 'alt') upcoming = upcoming === 'left' ? 'right' : 'left';
+  return s;
+}
+function activeSide(){
+  if(S.level === '1.1' && L1.state === 'moving') return L1.rep.side;
+  if((S.level === '1.2' || S.level === 'test') && ['drive', 'air', 'dodge'].includes(L2.phase)) return L2.rep.side;
+  return S.side === 'alt' ? upcoming : S.side;
+}
+
+// ---------- input polling ----------
+const buf = [];
+let prev = {t:0, x:0, y:0, j:false, b:false, a:false, th:false};
+let lastPadTs = -1, padId = null, padIdx = null;
+let capture = null, capPrev = [];
+const resDts = [];
+
+function getPad(){
+  if(!navigator.getGamepads) return null;
+  const pads = [...navigator.getGamepads()].filter(p => p && p.connected);
+  if(!pads.length) return null;
+  return pads.find(p => p.index === padIdx) || pads.find(p => p.mapping === 'standard') || pads[0];
+}
+function btn(p, i){
+  if(i == null || i < 0) return false;
+  const b = p.buttons[i];
+  return !!b && (b.pressed || b.value > 0.5);
+}
+
+// Turn the raw stick into what the game sees: controller deadzone (circle or cross), then aerial sensitivity.
+function gameStick(x, y){
+  const dz = S.controllerDZ;
+  let gx = 0, gy = 0;
+  if(S.dzShape === 'cross'){
+    const f = v => Math.abs(v) < dz ? 0 : Math.sign(v) * (Math.abs(v) - dz) / (1 - dz);
+    gx = f(x); gy = f(y);
+  } else {
+    const m = Math.hypot(x, y);
+    if(m >= dz && m > 0){ const k = Math.min(1, (m - dz) / (1 - dz)) / m; gx = x * k; gy = y * k; }
+  }
+  return {x:clamp1(gx * S.aerialSens), y:clamp1(gy * S.aerialSens)};
+}
+function heldFor(key, t0, t1){
+  let total = 0, held = false, last = t0;
+  for(const s of buf){
+    if(s.t > t1) break;
+    if(s.t <= t0){ held = s[key]; continue; }
+    if(held) total += s.t - last;
+    held = s[key]; last = s.t;
+  }
+  if(held) total += t1 - last;
+  return total;
+}
+
+function poll(){
+  const now = performance.now();
+  const p = getPad();
+  if(!p){
+    if(padId !== null){ padId = null; padIdx = null; updatePadBar(); }
+    tickTimeouts(now); return;
+  }
+  if(p.id !== padId || p.index !== padIdx){ padId = p.id; padIdx = p.index; updatePadBar(); }
+
+  if(capture){
+    for(let i = 0; i < p.buttons.length; i++){
+      const pr = btn(p, i);
+      if(pr && !capPrev[i]){ S.bind[capture] = i; save(); capture = null; renderBindings(); break; }
+      capPrev[i] = pr;
+    }
+    return;
+  }
+
+  let ts = p.timestamp;
+  if(!(ts > 0) || Math.abs(ts - now) > 1000) ts = now;
+  if(ts === lastPadTs){ tickTimeouts(now); return; }
+  if(lastPadTs > 0){ const dt = ts - lastPadTs; if(dt > 0 && dt < 40){ resDts.push(dt); if(resDts.length > 200) resDts.shift(); } }
+  lastPadTs = ts;
+
+  const rx = clamp1(p.axes[0]), ry = clamp1(p.axes[1]), gm = gameStick(rx, ry);
+  const s = {t:ts, x:gm.x, y:gm.y, rx, ry,
+    j:btn(p, S.bind.jump), b:btn(p, S.bind.boost), a:btn(p, S.bind.airRoll), th:btn(p, S.bind.throttle)};
+  buf.push(s);
+  while(buf.length && buf[0].t < ts - 5000) buf.shift();
+  if(S.level === '1.1') l1Sample(s);
+  else if(S.level === '1.2' || S.level === 'test') l2Sample(s, prev);
+  prev = s;
+  tickTimeouts(now);
+}
+setInterval(poll, 2);
+
+// ---------- Level 1.1: stick aim ----------
+const L1 = {state:'center', rep:null};
+function l1Sample(s){
+  const m = magOf(s.x, s.y), a = angOf(s.x, s.y);
+  if(L1.state === 'center'){
+    if(m < 0.3) return;
+    L1.state = 'moving';
+    const side = nextSide();
+    L1.rep = {side, tgt:tgtFor(side), t0:s.t, landing:null, inZone:null, peak:{m:0, a:0, t:s.t}, beeped:false};
+  }
+  const r = L1.rep;
+  if(m > r.peak.m) r.peak = {m, a, t:s.t};
+  if(!r.landing && m >= 0.9){
+    r.landing = {a, t:s.t};
+    if(m >= S.dodgeDZ){ beep(gradeAngle(a, r.side).grade); r.beeped = true; }
+  }
+  if(!r.inZone && zoneOf(s, r.side) === 'g') r.inZone = s.t;
+  if(m < 0.2){ r.tEnd = s.t; L1.state = 'center'; finishL1(r); }
+}
+function finishL1(r){
+  const land = r.landing || r.peak;
+  const res = {level:'1.1', side:r.side, t0:r.t0, tRef:r.t0, tEnd:r.tEnd, marks:[], metrics:[]};
+  if(r.peak.m < S.dodgeDZ){
+    res.grade = 'r'; res.head = 'Not far enough';
+    res.issues = [`The stick only reached ${pct(r.peak.m)} tilt. It needs ${pct(S.dodgeDZ)} or more (your dodge deadzone), or the game does a double jump instead of a flip.`];
+    res.metrics.push({label:'Max tilt', value:pct(r.peak.m), grade:'r', sub:`needs ≥ ${pct(S.dodgeDZ)}`});
+  } else {
+    const g = gradeAngle(land.a, r.side);
+    res.grade = g.grade; res.angle = land.a; res.angErr = g.abs;
+    res.head = g.grade === 'g' ? 'Hit' : g.grade === 'y' ? 'Close' : 'Miss';
+    res.issues = [g.text];
+    res.metrics.push({label:'Landing angle', value:fmtAng(land.a), grade:g.grade, sub:`${clock(land.a)} · target ${clock(r.tgt)}`});
+    res.metrics.push({label:'Off target', value:`${Math.round(g.abs)}°`, grade:g.grade, sub:`green ±${S.greenTol}°, yellow ±${S.yellowTol}°`});
+    res.metrics.push({label:'Travel time', value:ms(land.t - r.t0), grade:'n', sub:'from leaving center to full tilt'});
+    let zoneTxt = 'never', zoneG = 'r';
+    if(r.inZone){ zoneTxt = r.inZone <= land.t + 1 ? 'on landing' : `fixed +${Math.round(r.inZone - land.t)} ms`; zoneG = r.inZone <= land.t + 1 ? 'g' : 'y'; }
+    res.metrics.push({label:'Green zone', value:zoneTxt, grade:zoneG, sub: zoneG === 'y' ? 'landed outside, then corrected' : ''});
+    res.marks.push({t:land.t, label:'Landed', grade:g.grade});
+    if(r.inZone && r.inZone > land.t + 1) res.marks.push({t:r.inZone, label:'In zone', grade:'g'});
+  }
+  if(!r.beeped) beep(res.grade);
+  pushResult(res);
+}
+
+// ---------- Level 1.2: flip cancel ----------
+const L2 = {phase:'ready', rep:null};
+function l2Sample(s, pv){
+  const edge = s.j && !pv.j;
+  const m = magOf(s.x, s.y), a = angOf(s.x, s.y);
+  const test = S.level === 'test';
+  if(L2.phase === 'wait'){
+    if(test){ if(!s.b && !s.th && !s.j) L2.phase = 'ready'; }
+    else if(!s.j || edge) L2.phase = 'ready';
+  }
+  if(L2.phase === 'ready'){
+    if(test){
+      if(s.b && (S.bind.throttle < 0 || s.th)){ const side = nextSide(); L2.rep = {side, tgt:tgtFor(side), tGo:s.t}; L2.phase = 'drive'; }
+    } else if(edge){ const side = nextSide(); L2.rep = {side, tgt:tgtFor(side), t1:s.t}; L2.phase = 'air'; }
+  } else if(L2.phase === 'drive'){
+    if(edge){ L2.rep.t1 = s.t; L2.phase = 'air'; }
+    else if(!s.b){ finishL2('boostdrop', s.t); }
+  } else if(L2.phase === 'air'){
+    const r = L2.rep;
+    if(!s.j && pv.j && !r.t1up) r.t1up = s.t;
+    if(edge){
+      r.t2 = s.t; r.a2 = a; r.m2 = m;
+      if(m < S.dodgeDZ){ finishL2('nododge', s.t); return; }
+      L2.phase = 'dodge';
+      if(s.y >= S.cancelPitch){ r.tc = s.t; finishL2('ok', s.t); }
+    }
+  } else if(L2.phase === 'dodge'){
+    if(s.y >= S.cancelPitch){ L2.rep.tc = s.t; finishL2('ok', s.t); }
+  }
+}
+function tickTimeouts(now){
+  if((S.level === '1.2' || S.level === 'test') && L2.rep){
+    if(L2.phase === 'drive' && now - L2.rep.tGo > 2000) finishL2('nojump', now);
+    else if(L2.phase === 'air' && now - L2.rep.t1 > 1250) finishL2('nosecond', now);
+    else if(L2.phase === 'dodge' && now - L2.rep.t2 > 400) finishL2('nocancel', L2.rep.t2 + 400);
+  }
+  if(pending && now >= pending.captureUntil){ snapshot(pending); pending = null; tlDirty = true; }
+}
+function allHeld(key, t0, t1){
+  let held = null;
+  for(const s of buf){
+    if(s.t > t1) break;
+    if(s.t <= t0){ held = s[key]; continue; }
+    if(!s[key]) return false;
+  }
+  return !!held;
+}
+function finishL2(kind, t){
+  const r = L2.rep; L2.phase = 'wait';
+  const test = S.level === 'test';
+  if(kind === 'nosecond' && !test){
+    showVerdict({grade:'n', head:'Only one jump', issues:['No second jump within 1.25 s, so this rep was skipped.'], metrics:[]});
+    return;
+  }
+  if(kind === 'boostdrop' || kind === 'nojump' || kind === 'nosecond'){
+    const res = {level:S.level, side:r.side, t0:r.tGo, tRef:r.t1 || r.tGo, tEnd:t, grade:'r', marks:[{t:r.tGo, label:'Go', grade:'n'}], metrics:[], issues:[]};
+    if(r.t1) res.marks.push({t:r.t1, label:'Jump 1', grade:'n'});
+    res.head = {boostdrop:'Let go of boost', nojump:'No jump', nosecond:'Only one jump'}[kind];
+    res.issues.push({
+      boostdrop:`You let go of boost ${ms(t - r.tGo)} in, before jumping. Hold it the whole way through.`,
+      nojump:`No jump within 2 s of starting to boost. Jump at ${S.jumpMin}–${S.jumpMax} ms.`,
+      nosecond:'No second jump within 1.25 s of the first, so there was no flip.'}[kind]);
+    beep('r'); pushResult(res); return;
+  }
+  const end = r.tc || t;
+  const res = {level:S.level, side:r.side, t0:test ? r.tGo : r.t1, tRef:r.t2, tEnd:end, marks:[], metrics:[], issues:[]};
+  if(test) res.marks.push({t:r.tGo, label:'Go', grade:'n'});
+  res.marks.push({t:r.t1, label:'Jump 1', grade:'n'});
+  const boostBound = S.bind.boost >= 0;
+  const boostHeld = boostBound && allHeld('b', test ? r.tGo : r.t1, end);
+  const gap = r.t2 - r.t1;
+  res.gap = gap;
+
+  // when did the stick get past the dodge deadzone before jump 2?
+  let tReady = null;
+  for(let i = buf.length - 1; i >= 0; i--){
+    const s = buf[i]; if(s.t > r.t2) continue;
+    if(magOf(s.x, s.y) >= S.dodgeDZ) tReady = s.t; else break;
+  }
+
+  if(kind === 'nododge'){
+    res.grade = 'r'; res.head = 'No flip: double jump';
+    res.issues.push(`At your 2nd jump the stick was only ${pct(r.m2)} tilted. It has to be past your ${pct(S.dodgeDZ)} dodge deadzone, or the car just double-jumps. Get the stick out before you press jump again.`);
+    res.metrics.push({label:'Tilt at 2nd jump', value:pct(r.m2), grade:'r', sub:`needs ≥ ${pct(S.dodgeDZ)}`});
+    res.marks.push({t:r.t2, label:'Jump 2', grade:'r'});
+  } else {
+    const ag = gradeAngle(r.a2, r.side);
+    res.angle = r.a2; res.angErr = ag.abs;
+    res.marks.push({t:r.t2, label:'Jump 2', grade:ag.grade});
+    let cg, cancelMs = null;
+    if(kind === 'ok'){
+      cancelMs = r.tc - r.t2; res.cancelMs = cancelMs;
+      cg = cancelMs <= S.cancelGreen ? 'g' : cancelMs <= S.cancelYellow ? 'y' : 'r';
+      res.marks.push({t:r.tc, label:'Cancel', grade:cg});
+    } else {
+      cg = 'r';
+      let maxBack = 0; for(const s of buf){ if(s.t >= r.t2 && s.t <= end) maxBack = Math.max(maxBack, s.y); }
+      res.issues.push(`No flip cancel. In the 400 ms after your 2nd jump the stick only came back to ${pct(Math.max(0, maxBack))}. It needs ${pct(S.cancelPitch)}. Pull straight down right after the second press.`);
+    }
+    const gs = [ag.grade, cg];
+    if(ag.grade !== 'g') res.issues.unshift(`Dodge angle: ${ag.text}`);
+    if(kind === 'ok' && cg !== 'g') res.issues.push(`Cancel took ${ms(cancelMs)} (${ticks(cancelMs)} ticks), ${Math.round(cancelMs - S.cancelGreen)} ms slower than the ${S.cancelGreen} ms target. Start pulling back as soon as the 2nd jump goes down.`);
+    if(boostBound && !boostHeld){
+      res.issues.push('You let go of boost during the rep (or weren\'t holding it). Hold it the whole way.');
+      if(S.requireBoost) gs.push('y');
+    }
+    res.grade = worst(gs);
+    res.head = res.grade === 'g' ? 'Clean speedflip inputs' : res.grade === 'y' ? 'Close' : kind === 'nocancel' ? 'No flip cancel' : 'Miss';
+    if(res.grade === 'g') res.issues.push(`Angle ${Math.round(Math.abs(r.a2))}° (target ${S.targetAngle}°), cancel ${ms(cancelMs)}. Keep repeating.`);
+
+    res.metrics.push({label:'Dodge angle', value:fmtAng(r.a2), grade:ag.grade, sub:`${clock(r.a2)} · target ${clock(r.tgt)}`});
+    res.metrics.push(kind === 'ok'
+      ? {label:'Flip cancel', value:ms(cancelMs), grade:cg, sub:`${ticks(cancelMs)} ticks · target ≤ ${S.cancelGreen} ms`}
+      : {label:'Flip cancel', value:'none', grade:'r', sub:`stick never ≥ ${pct(S.cancelPitch)} back`});
+  }
+  if(tReady != null){
+    const lead = r.t2 - tReady;
+    res.metrics.push({label:'Stick set before jump 2', value:ms(lead), grade: lead < TICK_MS ? 'y' : 'n', sub: lead < TICK_MS ? 'got there at the same moment as the jump' : 'time the diagonal was held before jump 2'});
+  }
+  const recent = results.filter(x => x.level === '1.2' && x.gap != null).slice(-19).map(x => x.gap).concat([gap]);
+  const sd = recent.length > 2 ? Math.sqrt(recent.reduce((a, v) => a + (v - mean(recent)) ** 2, 0) / recent.length) : null;
+  res.metrics.push({label:'Jump to jump', value:ms(gap), grade:'n', sub: sd != null ? `±${Math.round(sd)} ms over last ${recent.length} (consistency)` : 'time between the two presses'});
+  if(r.t1up) res.metrics.push({label:'1st jump held', value:ms(r.t1up - r.t1), grade:'n', sub:'how long you held jump 1'});
+  res.metrics.push({label:'Boost', value: !boostBound ? 'not bound' : boostHeld ? 'held' : 'released', grade: !boostBound ? 'n' : boostHeld ? 'g' : 'y', sub: boostBound ? BTN_NAMES[S.bind.boost] || `button ${S.bind.boost}` : ''});
+  if(S.bind.throttle >= 0) res.metrics.push({label:'Throttle', value: allHeld('th', test ? r.tGo : r.t1, end) ? 'held' : 'released', grade:'n', sub:BTN_NAMES[S.bind.throttle] || ''});
+
+  if(test){
+    const tj = r.t1 - r.tGo; res.jumpDelay = tj;
+    const jg = tj >= S.jumpMin && tj <= S.jumpMax ? 'g' : (tj >= S.jumpMin - 100 && tj <= S.jumpMax + 100) ? 'y' : 'r';
+    res.marks[1].grade = jg;
+    if(jg !== 'g') res.issues.unshift(`First jump came ${ms(tj)} after you started boosting: ${tj < S.jumpMin ? Math.round(S.jumpMin - tj) + ' ms too early' : Math.round(tj - S.jumpMax) + ' ms too late'}. Aim for ${S.jumpMin}–${S.jumpMax} ms.`);
+    res.metrics.unshift({label:'Jump timing', value:ms(tj), grade:jg, sub:`after boost start · target ${S.jumpMin}–${S.jumpMax} ms`});
+    // Rocket League burns about 33.3 boost per second while held.
+    const used = heldFor('b', r.tGo, end) / 1000 * 33.3;
+    res.metrics.push({label:'Boost used (est.)', value:`≈ ${Math.round(used)}`, grade:'n', sub:'start of boost to the cancel · kickoff gives 33'});
+    const wasGood = res.grade === 'g';
+    res.grade = worst([res.grade, jg]);
+    if(wasGood && res.grade !== 'g') res.issues = res.issues.filter(x => !x.startsWith('Angle '));
+    if(res.grade === 'g') res.head = 'Clean speedflip';
+    else if(res.head === 'Clean speedflip inputs') res.head = res.grade === 'y' ? 'Close' : 'Miss';
+  }
+
+  beep(res.grade);
+  pushResult(res);
+}
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+
+// ---------- results ----------
+const results = [];
+let selected = null, pending = null, tlDirty = true, flash = null;
+function snapshot(res){
+  const tA = res.t0 - 200, tB = res.tEnd + 300;
+  let i0 = 0; for(let i = 0; i < buf.length; i++){ if(buf[i].t <= tA) i0 = i; else break; }
+  res.samples = buf.slice(i0).filter(s => s.t <= tB);
+}
+function pushResult(res){
+  res.n = results.filter(r => r.level === res.level).length + 1;
+  snapshot(res);
+  res.captureUntil = performance.now() + 320;
+  pending = res;
+  results.push(res);
+  selected = res; tlDirty = true;
+  flash = {grade:res.grade, t:performance.now()};
+  showVerdict(res); renderHistory(); renderStats();
+}
+function showVerdict(res){
+  const v = $('#verdict');
+  v.className = res.grade === 'n' ? '' : res.grade;
+  const issues = res.issues || [];
+  v.innerHTML = `<div class="vh"></div><div class="vd"></div>`;
+  v.querySelector('.vh').textContent = res.head;
+  const vd = v.querySelector('.vd');
+  if(issues.length === 1) vd.textContent = issues[0];
+  else { const ul = document.createElement('ul'); issues.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }); vd.appendChild(ul); }
+  const mEl = $('#metrics'); mEl.innerHTML = '';
+  for(const m of res.metrics || []){
+    const d = document.createElement('div'); d.className = 'm ' + (m.grade || 'n');
+    d.innerHTML = '<div class="l"></div><div class="v"></div><div class="s"></div>';
+    d.querySelector('.l').textContent = m.label; d.querySelector('.v').textContent = m.value; d.querySelector('.s').textContent = m.sub || '';
+    mEl.appendChild(d);
+  }
+}
+function renderHistory(){
+  const h = $('#history'); h.innerHTML = '';
+  const rs = results.filter(r => r.level === S.level).slice(-60);
+  if(!rs.length){ h.innerHTML = '<span class="note">No reps yet.</span>'; return; }
+  for(const r of rs){
+    const b = document.createElement('button');
+    b.className = r.grade + (r === selected ? ' sel' : '');
+    b.title = `#${r.n} ${r.side}: ${r.head}`;
+    b.onclick = () => { selected = r; tlDirty = true; showVerdict(r); renderHistory(); };
+    h.appendChild(b);
+  }
+}
+function renderStats(){
+  const rs = results.filter(r => r.level === S.level);
+  const el = $('#stats');
+  if(!rs.length){ el.innerHTML = '<div><span>Reps</span> 0</div>'; return; }
+  const g = rs.filter(r => r.grade === 'g').length;
+  let streak = 0, best = 0, cur = 0;
+  for(const r of rs){ cur = r.grade === 'g' ? cur + 1 : 0; best = Math.max(best, cur); }
+  for(let i = rs.length - 1; i >= 0 && rs[i].grade === 'g'; i--) streak++;
+  const last20 = rs.slice(-20), l20 = Math.round(100 * last20.filter(r => r.grade === 'g').length / last20.length);
+  const ang = rs.filter(r => r.angErr != null), can = rs.filter(r => r.cancelMs != null);
+  const rows = [
+    ['Reps', rs.length], ['Clean', `${Math.round(100 * g / rs.length)}%`],
+    ['Last 20 clean', `${l20}%`], ['Streak / best', `${streak} / ${best}`],
+    ['Avg angle error', ang.length ? `${mean(ang.map(r => r.angErr)).toFixed(1)}°` : '-'],
+  ];
+  const jd = rs.filter(r => r.jumpDelay != null);
+  if(jd.length) rows.push(['Avg jump timing', ms(mean(jd.map(r => r.jumpDelay)))]);
+  if(S.level !== '1.1') rows.push(['Avg cancel', can.length ? ms(mean(can.map(r => r.cancelMs))) : '-']);
+  for(const side of ['left', 'right']){
+    const sr = rs.filter(r => r.side === side);
+    if(sr.length) rows.push([`${side[0].toUpperCase() + side.slice(1)} clean`, `${Math.round(100 * sr.filter(r => r.grade === 'g').length / sr.length)}% (${sr.length})`]);
+  }
+  el.innerHTML = '';
+  for(const [k, v] of rows){ const d = document.createElement('div'); d.innerHTML = `<span>${k}</span> `; d.appendChild(document.createTextNode(v)); el.appendChild(d); }
+}
+
+// ---------- sound ----------
+let actx = null;
+function ensureAudio(){ try{ actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if(actx.state === 'suspended') actx.resume(); }catch(e){} }
+document.addEventListener('pointerdown', ensureAudio);
+document.addEventListener('keydown', ensureAudio);
+function beep(grade){
+  if(!S.sound || !actx || actx.state !== 'running') return;
+  const t = actx.currentTime, o = actx.createOscillator(), gn = actx.createGain();
+  o.type = grade === 'r' ? 'square' : 'sine';
+  o.frequency.value = {g:880, y:560, r:200}[grade] || 440;
+  gn.gain.setValueAtTime(0.0001, t);
+  gn.gain.exponentialRampToValueAtTime(grade === 'r' ? 0.06 : 0.15, t + 0.01);
+  gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+  o.connect(gn).connect(actx.destination); o.start(t); o.stop(t + 0.18);
+}
+
+// ---------- drawing ----------
+function fit(cv){
+  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+  if(cv.width !== w * dpr || cv.height !== h * dpr){ cv.width = w * dpr; cv.height = h * dpr; }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return {ctx, w, h};
+}
+const rad = a => (a - 90) * Math.PI / 180;   // stick angle -> canvas angle
+function alpha(hex, a){ const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+function zonePhase(){ return S.level !== '1.1' && L2.phase === 'dodge' ? 'cancel' : 'aim'; }
+
+function drawGate(ctx, cx, cy, R){
+  ctx.fillStyle = '#0a0e13'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#3a4350'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = '#1f2630'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+  ctx.setLineDash([4, 5]); ctx.strokeStyle = '#3a4350';
+  ctx.beginPath(); ctx.arc(cx, cy, R * S.dodgeDZ, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = COL.mute; ctx.font = `${Math.max(10, R * 0.06)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for(let h = 1; h <= 12; h++){
+    const a = h * 30, x = cx + Math.sin(a * Math.PI / 180) * R * 1.12, y = cy - Math.cos(a * Math.PI / 180) * R * 1.12;
+    ctx.globalAlpha = (h === 12 || h === 11 || h === 1 || h === 6) ? 0.9 : 0.35;
+    ctx.fillText(h, x, y);
+  }
+  ctx.globalAlpha = 1;
+}
+function wedge(ctx, cx, cy, r1, r2, a1, a2, fill){
+  ctx.beginPath(); ctx.arc(cx, cy, r2, rad(a1), rad(a2)); ctx.arc(cx, cy, r1, rad(a2), rad(a1), true); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+}
+function drawZones(ctx, cx, cy, R){
+  const side = activeSide(), tgt = tgtFor(side), ph = zonePhase();
+  const z = zoneOf(prev, side);
+  const aimA = ph === 'aim' ? 1 : 0.35;
+  wedge(ctx, cx, cy, R * S.dodgeDZ, R, tgt - S.yellowTol, tgt + S.yellowTol, alpha(COL.y, (z === 'y' ? 0.45 : 0.16) * aimA));
+  wedge(ctx, cx, cy, R * S.dodgeDZ, R, tgt - S.greenTol, tgt + S.greenTol, alpha(COL.g, (z === 'g' ? 0.7 : 0.3) * aimA));
+  ctx.setLineDash([3, 4]); ctx.strokeStyle = alpha(COL.g, 0.8 * aimA); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.sin(tgt * Math.PI / 180) * R, cy - Math.cos(tgt * Math.PI / 180) * R); ctx.stroke(); ctx.setLineDash([]);
+  if(S.level !== '1.1'){
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+    const inC = prev.y >= S.cancelPitch;
+    ctx.fillStyle = alpha(COL.blue, ph === 'cancel' ? (inC ? 0.7 : 0.45) : 0.13);
+    ctx.fillRect(cx - R, cy + S.cancelPitch * R, 2 * R, R);
+    ctx.restore();
+    ctx.fillStyle = alpha(COL.blue, ph === 'cancel' ? 1 : 0.6); ctx.font = `600 ${Math.max(10, R * 0.055)}px system-ui`; ctx.textAlign = 'center';
+    ctx.fillText('CANCEL', cx - R * 0.38, cy + R * 0.87);
+  }
+}
+function ghostPos(){
+  if(zonePhase() === 'cancel') return {x:0, y:1};
+  const t = tgtFor(activeSide()) * Math.PI / 180;
+  return {x:Math.sin(t), y:-Math.cos(t)};
+}
+function drawGhost(ctx, cx, cy, R){
+  const g = ghostPos(), x = cx + g.x * R, y = cy + g.y * R;
+  ctx.setLineDash([5, 4]); ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.85; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y, R * 0.1, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+}
+function sampleAt(samples, t){ let s = samples[0]; for(const q of samples){ if(q.t <= t) s = q; else break; } return s; }
+function drawRepPath(ctx, cx, cy, R, res){
+  if(!res || !res.samples || res.samples.length < 2) return;
+  const pts = res.samples.filter(s => s.t >= res.t0 - 50 && s.t <= res.tEnd + 120);
+  if(pts.length < 2) return;
+  ctx.strokeStyle = alpha(COL.blue, 0.55); ctx.lineWidth = 2; ctx.beginPath();
+  pts.forEach((s, i) => { const x = cx + s.x * R, y = cy + s.y * R; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+  ctx.stroke();
+  for(const m of res.marks){
+    const s = sampleAt(res.samples, m.t); if(!s) continue;
+    const x = cx + s.x * R, y = cy + s.y * R;
+    ctx.fillStyle = m.grade === 'n' ? COL.mute : COL[m.grade];
+    ctx.beginPath(); ctx.arc(x, y, R * 0.035, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = COL.text; ctx.font = `600 ${Math.max(10, R * 0.05)}px system-ui`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(m.label, x + R * 0.05, y);
+  }
+}
+function drawLive(ctx, cx, cy, R){
+  const now = prev.t;
+  const trail = buf.filter(s => s.t >= now - 350);
+  if(trail.length > 1){
+    ctx.lineWidth = 3;
+    for(let i = 1; i < trail.length; i++){
+      const a = 1 - (now - trail[i].t) / 350;
+      ctx.strokeStyle = `rgba(230,237,243,${0.5 * a})`;
+      ctx.beginPath(); ctx.moveTo(cx + trail[i - 1].x * R, cy + trail[i - 1].y * R); ctx.lineTo(cx + trail[i].x * R, cy + trail[i].y * R); ctx.stroke();
+    }
+  }
+  if(prev.rx != null && Math.hypot(prev.rx - prev.x, prev.ry - prev.y) > 0.02){
+    ctx.strokeStyle = 'rgba(230,237,243,0.45)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx + prev.rx * R, cy + prev.ry * R, R * 0.05, 0, Math.PI * 2); ctx.stroke();
+  }
+  const x = cx + prev.x * R, y = cy + prev.y * R;
+  const z =zonePhase() === 'cancel' ? (prev.y >= S.cancelPitch ? 'blue' : null) : zoneOf(prev, activeSide());
+  const c = z === 'g' ? COL.g : z === 'y' ? COL.y : z === 'blue' ? COL.blue : '#ffffff';
+  ctx.strokeStyle = alpha(c, 0.5); ctx.lineWidth = R * 0.05; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke(); ctx.lineCap = 'butt';
+  ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, R * 0.085, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#0a0e13'; ctx.lineWidth = 2; ctx.stroke();
+}
+function drawStick(cv, opts){
+  const {ctx, w, h} = fit(cv);
+  ctx.clearRect(0, 0, w, h);
+  const R = Math.min(w, h) * 0.4, cx = w / 2, cy = h / 2;
+  drawGate(ctx, cx, cy, R);
+  if(opts.zones) drawZones(ctx, cx, cy, R);
+  if(opts.ghost) drawGhost(ctx, cx, cy, R);
+  if(opts.actual){ drawRepPath(ctx, cx, cy, R, selected); drawLive(ctx, cx, cy, R); }
+}
+
+function drawTimeline(){
+  const cv = $('#timeline'), {ctx, w, h} = fit(cv);
+  ctx.clearRect(0, 0, w, h);
+  const res = selected;
+  if(!res || !res.samples || res.samples.length < 2){
+    ctx.fillStyle = COL.mute; ctx.font = '14px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('Do a rep to see your stick and buttons over time.', w / 2, h / 2); return;
+  }
+  $('#tlTitle').textContent = `Rep #${res.n} replay (${res.side}): ${res.head}`;
+  const ref = res.tRef, padL = 44, padR = 14, top = 24, stripH = 12, plotB = h - 22 - stripH * 2 - 8;
+  const tA = res.t0 - 120, tB = Math.max(res.tEnd, ref + 100) + 150;
+  const X = t => padL + (t - tA) / (tB - tA) * (w - padL - padR);
+  const Y = v => top + (1 - (v + 1) / 2) * (plotB - top);
+  if(res.level === 'test' && res.marks[0] && res.marks[0].label === 'Go'){
+    const go = res.marks[0].t;
+    ctx.fillStyle = alpha(COL.blue, 0.12); ctx.fillRect(X(go + S.jumpMin), top, X(go + S.jumpMax) - X(go + S.jumpMin), plotB - top);
+  }
+  if(res.level !== '1.1' && res.tRef != null && res.marks.some(m => m.label === 'Jump 2')){
+    ctx.fillStyle = alpha(COL.g, 0.14); ctx.fillRect(X(ref), top, X(ref + S.cancelGreen) - X(ref), plotB - top);
+    ctx.fillStyle = alpha(COL.y, 0.12); ctx.fillRect(X(ref + S.cancelGreen), top, X(ref + S.cancelYellow) - X(ref + S.cancelGreen), plotB - top);
+  }
+  ctx.strokeStyle = COL.line; ctx.lineWidth = 1; ctx.fillStyle = COL.mute; ctx.font = '11px system-ui'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for(const v of [1, 0, -1]){ ctx.beginPath(); ctx.moveTo(padL, Y(v)); ctx.lineTo(w - padR, Y(v)); ctx.stroke(); ctx.fillText(v === 1 ? '+100%' : v === 0 ? '0' : '−100%', padL - 6, Y(v)); }
+  if(res.level !== '1.1'){
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = COL.blue; ctx.beginPath(); ctx.moveTo(padL, Y(-S.cancelPitch)); ctx.lineTo(w - padR, Y(-S.cancelPitch)); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = COL.mute;
+  const step = (tB - tA) > 1200 ? 200 : (tB - tA) > 600 ? 100 : 50;
+  for(let t = Math.ceil((tA - ref) / step) * step; t <= tB - ref; t += step){
+    ctx.strokeStyle = '#1a2029'; ctx.beginPath(); ctx.moveTo(X(ref + t), top); ctx.lineTo(X(ref + t), plotB); ctx.stroke();
+    ctx.fillText(`${t > 0 ? '+' : ''}${t}`, X(ref + t), h - 14);
+  }
+  const ss = res.samples;
+  const series = (fn, color) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+    let first = true, lastY = 0;
+    for(let i = 0; i < ss.length; i++){
+      const t = Math.max(ss[i].t, tA); if(ss[i].t > tB) break;
+      const y = Y(fn(ss[i]));
+      if(first){ ctx.moveTo(X(t), y); first = false; } else { ctx.lineTo(X(t), lastY); ctx.lineTo(X(t), y); }
+      lastY = y;
+    }
+    ctx.lineTo(X(tB), lastY); ctx.stroke();
+  };
+  series(s => s.x, COL.orange);
+  series(s => -s.y, COL.text);
+  const strip = (key, color, y, label) => {
+    ctx.fillStyle = '#1a2029'; ctx.fillRect(padL, y, w - padL - padR, stripH - 2);
+    ctx.fillStyle = color;
+    for(let i = 0; i < ss.length; i++){
+      if(!ss[i][key]) continue;
+      const t0 = Math.max(ss[i].t, tA), t1 = Math.min(i + 1 < ss.length ? ss[i + 1].t : tB, tB);
+      if(t1 > t0) ctx.fillRect(X(t0), y, X(t1) - X(t0), stripH - 2);
+    }
+    ctx.fillStyle = COL.mute; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(label, padL - 6, y + stripH / 2 - 1);
+  };
+  strip('j', COL.blue, plotB + 6, 'jump');
+  strip('b', COL.orange, plotB + 6 + stripH, 'boost');
+  for(const m of res.marks){
+    const x = X(m.t), c = m.grade === 'n' ? COL.mute : COL[m.grade];
+    ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, plotB + 6 + stripH * 2); ctx.stroke();
+    ctx.fillStyle = c; ctx.font = '600 11px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    const rel = Math.round(m.t - ref);
+    ctx.fillText(`${m.label} ${rel > 0 ? '+' : ''}${rel} ms`, x + 4, top - 18);
+  }
+}
+
+// ---------- UI ----------
+function updatePadBar(){
+  const bar = $('#padBar'), st = $('#padStatus');
+  if(padId){ bar.classList.add('ok'); st.innerHTML = '<i class="dot"></i>'; st.appendChild(document.createTextNode(padId.replace(/\s*\(.*?Vendor.*?\)/i, ''))); }
+  else { bar.classList.remove('ok'); st.innerHTML = '<i class="dot"></i>No controller. Plug one in and press any button.'; }
+}
+function renderChips(){
+  const el = $('#chips');
+  if(!el.dataset.built){
+    el.dataset.built = '1';
+    for(const k of ['jump', 'boost', 'airRoll', 'throttle']){
+      const d = document.createElement('div'); d.className = 'chip ' + k; d.id = 'chip-' + k; el.appendChild(d);
+    }
+  }
+  const keyMap = {jump:'j', boost:'b', airRoll:'a', throttle:'th'};
+  for(const k in keyMap){
+    const d = $('#chip-' + k), b = S.bind[k];
+    d.hidden = b < 0;
+    d.classList.toggle('on', !!prev[keyMap[k]]);
+    const name = BTN_NAMES[b] || `button ${b}`;
+    if(d.dataset.name !== name){ d.dataset.name = name; d.innerHTML = `${BIND_LABELS[k]}<span>${name}</span>`; }
+  }
+}
+function setInstr(main, sub){
+  const key = main + '|' + sub;
+  const el = $('#instr'); if(el.dataset.k === key) return; el.dataset.k = key;
+  el.textContent = main; if(sub){ const s = document.createElement('small'); s.textContent = sub; el.appendChild(s); }
+}
+function renderInstr(){
+  const side = activeSide(), c = clock(tgtFor(side)), sideTxt = side === 'left' ? 'LEFT' : 'RIGHT';
+  if(!padId){ setInstr('Connect a controller', 'Plug it in (or pair it), then press any button. Use Chrome or Edge.'); return; }
+  if(S.level === '1.1'){
+    if(L1.state === 'center') setInstr(`${sideTxt}: flick to ${c}`, 'Push the stick into the green zone, then let it go back to center to score the rep.');
+    else setInstr('Let go back to center to score', 'The angle where the stick first reaches full tilt is what gets graded.');
+  } else if(S.level === 'test'){
+    if(L2.phase === 'wait' && (prev.b || prev.th || prev.j)) setInstr('Let go of everything to reset', 'Release throttle, boost and jump. The next run starts when you press throttle + boost.');
+    else if(L2.phase === 'ready' || L2.phase === 'wait') setInstr(`${sideTxt}: throttle + boost to start`, `Jump ${S.jumpMin}–${S.jumpMax} ms after you start boosting, flip at ${c}, pull back to cancel. Hold boost the whole way.`);
+    else if(L2.phase === 'drive'){ const el = Math.round(performance.now() - L2.rep.tGo); setInstr(`Boosting… ${el} ms`, `Jump at ${S.jumpMin}–${S.jumpMax} ms.`); }
+    else if(L2.phase === 'air') setInstr('Second jump…', `Stick at ${c}, past the dashed deadzone circle.`);
+    else setInstr('PULL BACK', `Get into the blue zone within ${S.cancelGreen} ms.`);
+  } else if(S.level === '1.2'){
+    if(L2.phase === 'ready' || L2.phase === 'wait') setInstr(`${sideTxt}: hold boost, stick to ${c}, jump, jump, pull back`, 'The stick angle at your 2nd jump sets the flip direction. Then pull straight down into the blue zone.');
+    else if(L2.phase === 'air') setInstr('Second jump…', `Stick at ${c}, past the dashed deadzone circle.`);
+    else setInstr('PULL BACK', `Get into the blue zone within ${S.cancelGreen} ms.`);
+  }
+}
+function renderReadout(){
+  const m = magOf(prev.x, prev.y), a = angOf(prev.x, prev.y);
+  $('#readout').textContent = m < 0.15 ? 'Stick centered' : `Stick: ${clock(a)} · ${fmtAng(a)} · ${pct(m)} tilt${prev.y > 0.2 ? ` · ${pct(prev.y)} back` : ''}`;
+  if(resDts.length > 20){
+    const sorted = [...resDts].sort((x, y) => x - y), med = sorted[Math.floor(sorted.length / 2)];
+    $('#padRes').textContent = `Input timing resolution ≈ ${med.toFixed(1)} ms`;
+  }
+}
+function renderControls(){
+  document.querySelectorAll('#levelSeg button').forEach(b => b.classList.toggle('on', b.dataset.level === S.level));
+  document.querySelectorAll('#sideSeg button').forEach(b => {
+    b.classList.toggle('on', b.dataset.side === S.side);
+    if(b.dataset.side !== 'alt') b.textContent = `${b.dataset.side === 'left' ? 'Left' : 'Right'} (${clock(tgtFor(b.dataset.side))})`;
+  });
+  document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.view === S.view));
+  $('#tgtFig').hidden = S.view !== 'side';
+  $('#youCap').textContent = S.view === 'side' ? 'You' : 'Your left stick (target zones shown)';
+  $('#trainer').hidden = S.level === '2';
+  $('#level2').hidden = S.level !== '2';
+  $('#lgCancel').hidden = S.level === '1.1';
+  renderHistory(); renderStats();
+}
+function setLevel(l){
+  S.level = l; save();
+  L1.state = 'center'; L1.rep = null; L2.phase = 'ready'; L2.rep = null;
+  const last = [...results].reverse().find(r => r.level === l) || null;
+  selected = last; tlDirty = true;
+  if(last) showVerdict(last); else showVerdict({grade:'n', head:'Ready', issues:['Do a rep. Feedback shows up here.'], metrics:[]});
+  renderControls();
+}
+function setSide(s){ S.side = s; upcoming = s === 'right' ? 'right' : 'left'; save(); renderControls(); }
+function setView(v){ S.view = v; save(); renderControls(); }
+document.querySelectorAll('#levelSeg button').forEach(b => b.onclick = () => setLevel(b.dataset.level));
+document.querySelectorAll('#sideSeg button').forEach(b => b.onclick = () => setSide(b.dataset.side));
+document.querySelectorAll('#viewSeg button').forEach(b => b.onclick = () => setView(b.dataset.view));
+document.addEventListener('keydown', e => {
+  if($('#settings').open) return;
+  const k = e.key.toLowerCase();
+  if(k === '1') setLevel('1.1'); else if(k === '2') setLevel('1.2'); else if(k === '3') setLevel('test');
+  else if(k === 'l') setSide('left'); else if(k === 'r') setSide('right'); else if(k === 'a') setSide('alt');
+  else if(k === 'v') setView(S.view === 'overlay' ? 'side' : 'overlay');
+});
+
+// settings dialog
+function renderBindings(){
+  const el = $('#bindRows'); el.innerHTML = '';
+  for(const k of ['jump', 'boost', 'airRoll', 'throttle']){
+    const row = document.createElement('div'); row.className = 'row' + (capture === k ? ' capturing' : '');
+    const b = S.bind[k];
+    row.innerHTML = `<label>${BIND_LABELS[k]}</label><span class="val"></span>`;
+    row.querySelector('.val').textContent = capture === k ? 'press a button…' : b < 0 ? 'none' : (BTN_NAMES[b] || `button ${b}`);
+    const rb = document.createElement('button'); rb.textContent = 'Rebind';
+    rb.onclick = () => { capture = k; const p = getPad(); capPrev = p ? p.buttons.map((_, i) => btn(p, i)) : []; renderBindings(); };
+    row.appendChild(rb);
+    if(k !== 'jump'){ const nb = document.createElement('button'); nb.textContent = 'None'; nb.onclick = () => { S.bind[k] = -1; save(); renderBindings(); }; row.appendChild(nb); }
+    el.appendChild(row);
+  }
+}
+const sliders = [
+  ['cdz', 'controllerDZ', v => v.toFixed(2)], ['as', 'aerialSens', v => v.toFixed(2)],
+  ['jmin', 'jumpMin', v => `${v} ms`], ['jmax', 'jumpMax', v => `${v} ms`],
+  ['dz', 'dodgeDZ', v => v.toFixed(2) + ` (${pct(v)})`], ['ta', 'targetAngle', v => `${v}° (${clock(-v)} / ${clock(v)})`],
+  ['gt', 'greenTol', v => `${v}°`], ['yt', 'yellowTol', v => `${v}°`],
+  ['cg', 'cancelGreen', v => `${v} ms (${ticks(v)} ticks)`], ['cy', 'cancelYellow', v => `${v} ms (${ticks(v)} ticks)`],
+];
+function syncSettingsUI(){
+  for(const [id, key, f] of sliders){ $('#' + id).value = S[key]; $('#' + id + 'V').textContent = f(S[key]); }
+  $('#rb').checked = S.requireBoost; $('#snd').checked = S.sound; $('#shape').value = S.dzShape;
+  renderBindings();
+}
+for(const [id, key, f] of sliders){
+  $('#' + id).oninput = e => {
+    S[key] = parseFloat(e.target.value);
+    if(key === 'greenTol' && S.yellowTol < S.greenTol){ S.yellowTol = S.greenTol; }
+    if(key === 'yellowTol' && S.yellowTol < S.greenTol){ S.greenTol = S.yellowTol; }
+    if(key === 'cancelGreen' && S.cancelYellow < S.cancelGreen){ S.cancelYellow = S.cancelGreen; }
+    if(key === 'cancelYellow' && S.cancelYellow < S.cancelGreen){ S.cancelGreen = S.cancelYellow; }
+    if(key === 'jumpMin' && S.jumpMax < S.jumpMin + 50){ S.jumpMax = S.jumpMin + 50; }
+    if(key === 'jumpMax' && S.jumpMax < S.jumpMin + 50){ S.jumpMin = Math.max(100, S.jumpMax - 50); }
+    save(); syncSettingsUI(); renderControls();
+  };
+}
+$('#shape').onchange = e => { S.dzShape = e.target.value; save(); };
+$('#rb').onchange =e => { S.requireBoost = e.target.checked; save(); };
+$('#snd').onchange = e => { S.sound = e.target.checked; save(); ensureAudio(); };
+$('#settingsBtn').onclick = () => { syncSettingsUI(); $('#settings').showModal(); };
+$('#closeSettings').onclick = () => { capture = null; $('#settings').close(); };
+$('#settings').addEventListener('close', () => { capture = null; });
+$('#resetDefaults').onclick = () => { const lv = S.level; S = JSON.parse(JSON.stringify(DEFAULTS)); S.level = lv; save(); syncSettingsUI(); renderControls(); };
+$('#clearSession').onclick = () => { results.length = 0; selected = null; tlDirty = true; setLevel(S.level); };
+window.addEventListener('gamepadconnected', updatePadBar);
+window.addEventListener('gamepaddisconnected', () => { padId = null; updatePadBar(); });
+window.addEventListener('resize', () => { tlDirty = true; });
+
+// ---------- frame loop ----------
+function frame(){
+  if(S.level !== '2'){
+    const side = S.view === 'side';
+    if(side) drawStick($('#tgtCanvas'), {zones:true, ghost:true, actual:false});
+    drawStick($('#youCanvas'), {zones:!side, ghost:!side, actual:true});
+    if(tlDirty){ drawTimeline(); tlDirty = false; }
+    renderChips(); renderInstr(); renderReadout();
+    const st = $('#stage');
+    if(flash){
+      const a = 1 - (performance.now() - flash.t) / 450;
+      if(a <= 0){ flash = null; st.style.boxShadow = ''; }
+      else st.style.boxShadow = `0 0 0 3px ${alpha(COL[flash.grade] || COL.mute, a)}, 0 0 40px ${alpha(COL[flash.grade] || COL.mute, a * 0.5)}`;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+renderControls();
+setLevel(S.level);
+updatePadBar();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
